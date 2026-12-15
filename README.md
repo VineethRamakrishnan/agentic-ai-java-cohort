@@ -533,6 +533,14 @@ agentic-ai-java-cohort/
 │           ├── ReliableModelConfig.java         # Primary uses a made-up model name on purpose, so the fallback (gpt-4o) takes over
 │           └── ReliabilityDemo.java             # Chat loop that goes through the primary → fallback chain
 │
+├── 📁 AI Agents with LangChain4j (part - 8) 14-12-2026/
+│   └── agentic-system1/                 # The 10 Dec project, plus observability, metrics and evaluation
+│       └── src/main/java/com/telusko/
+│           ├── observability/ObservabilityDemo.java   # An AgentListener logs each agent's start, output and errors, then prints a report
+│           ├── metrics/TokenMetricsDemo.java          # A ChatModelListener counts requests and tokens; prints latency and estimated cost
+│           ├── evaluation/EvaluationDemo.java         # Five refund test cases (edge days, prompt injection), expected vs actual, pass rate
+│           └── evaluation/JudgeLLMDemo.java           # LLM as a judge: scores an answer on accuracy, clarity and relevance (0 to 10)
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -566,6 +574,7 @@ agentic-ai-java-cohort/
 | 25 | `AI Agents with LangChain4j (part - 5) 08-12-2026` | Agent memory: a message window, then memory that survives restarts through a custom file-based `ChatMemoryStore`. Context engineering: giving agents only the data they need. Agentic RAG: retrieval as a `@Tool` the agent chooses to call, with retrieved text treated as data, not instructions |
 | 26 | `AI Agents with LangChain4j (part - 6) 09-12-2026` | Guardrails: validating input before the agent runs and checking its structured answer against business rules in plain Java before it is trusted. Then agents in Spring Boot: the content sequence wired as beans and exposed as a validated REST endpoint |
 | 27 | `AI Agents with LangChain4j (part - 7) 10-12-2026` | Making agents reliable: retrying only temporary failures with exponential backoff, failing fast on errors a retry cannot fix, falling back to a second model when the primary fails, and handling thread interruption correctly |
+| 28 | `AI Agents with LangChain4j (part - 8) 14-12-2026` | Seeing and measuring what agents do: tracing every agent call with `AgentListener`, counting tokens, latency and estimated cost with `ChatModelListener`, testing an agent against expected results with a pass rate, and using a second model call as a judge to score answers |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
