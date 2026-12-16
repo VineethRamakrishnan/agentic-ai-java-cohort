@@ -541,6 +541,23 @@ agentic-ai-java-cohort/
 │           ├── evaluation/EvaluationDemo.java         # Five refund test cases (edge days, prompt injection), expected vs actual, pass rate
 │           └── evaluation/JudgeLLMDemo.java           # LLM as a judge: scores an answer on accuracy, clarity and relevance (0 to 10)
 │
+├── 📁 AI Agents with LangChain4j (part - 9) 15-12-2026/
+│   ├── agentic-system1/                 # The 14 Dec project, plus LangChain4j's built-in guardrails
+│   │   └── src/main/java/com/telusko/guardrails/
+│   │       ├── NativeGuardrailDemo.java         # Guardrails attached to the agent, so they run on every call
+│   │       ├── CustomInputGuardrail.java        # Blocks empty, long or injection-style questions before the model is called
+│   │       └── CustomOutputGuardrail.java       # Over 50 words? Reprompts the model to shorten its answer
+│   ├── airline-backend/                 # Airline AI support app: Spring Boot 3.5, LangChain4j, PostgreSQL + pgvector
+│   │   ├── docker-compose.yml           # The database, started automatically with the app (port 5433)
+│   │   └── src/main/java/com/telusko/airline/
+│   │       ├── agent/                   # Assistant, natural language search, ticket triage, disruption and trip planner agents
+│   │       ├── config/                  # Agents, RAG, MCP client and metrics wired as beans
+│   │       ├── guardrail/               # Prompt injection check, and a check that every flight number really exists
+│   │       ├── tools/                   # Flight, booking and analytics @Tool methods
+│   │       └── service/, controller/, security/ ...   # Booking rules, REST API, JWT login
+│   ├── airline-mcp-server/              # MCP server over stdio: weather, airport congestion, gates, peak travel
+│   └── airline-ui/                      # React + Vite front end
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -575,6 +592,7 @@ agentic-ai-java-cohort/
 | 26 | `AI Agents with LangChain4j (part - 6) 09-12-2026` | Guardrails: validating input before the agent runs and checking its structured answer against business rules in plain Java before it is trusted. Then agents in Spring Boot: the content sequence wired as beans and exposed as a validated REST endpoint |
 | 27 | `AI Agents with LangChain4j (part - 7) 10-12-2026` | Making agents reliable: retrying only temporary failures with exponential backoff, failing fast on errors a retry cannot fix, falling back to a second model when the primary fails, and handling thread interruption correctly |
 | 28 | `AI Agents with LangChain4j (part - 8) 14-12-2026` | Seeing and measuring what agents do: tracing every agent call with `AgentListener`, counting tokens, latency and estimated cost with `ChatModelListener`, testing an agent against expected results with a pass rate, and using a second model call as a judge to score answers |
+| 29 | `AI Agents with LangChain4j (part - 9) 15-12-2026` | LangChain4j's built-in input and output guardrails, including asking the model to fix its own answer. Then a complete airline support project that brings the course together: a supervisor with four agents, a trip planner, RAG, tools, an MCP server, chat memory, guardrails, metrics, JWT login and a React UI |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
@@ -650,6 +668,11 @@ export OPENAI_API_KEY="sk-your-key-here"
 - The RAG classes (19 and 23 Nov) use PGVector by default (`rag.store=pgvector`), so start the database first with Docker: `docker run -d --name pgvector -p 5433:5432 -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ragdb pgvector/pgvector:pg16`. No Docker? Set `rag.store=memory` in `application.properties` and it runs with an in-memory store. Embeddings are computed locally, so only the chat side needs `OPENAI_API_KEY`
 - The RAG part-4 to part-6 classes (25, 26 and 30 Nov) bring their own database: run `docker compose up -d` inside `rag-dynamic-app`, then start the app. Stop the 19/23 Nov container first (`docker stop pgvector`), since both use port 5433. It uses OpenAI for embeddings as well as chat, so `OPENAI_API_KEY` is needed for both. Try it by uploading the sample `.txt` files from the 25 Nov class folder, for example from inside its `rag-dynamic-app`: `curl -F "file=@../java-course.txt" http://localhost:8080/api/documents/upload`
 - The Spring Boot agents app (`lc4j-spring`, 9 Dec) reads the key through `openai.api.key=${OPENAI_API_KEY}`. Try it with `curl -H "Content-Type: application/json" -d '{"topic":"AI Agents vs Agentic AI","audience":"Java developers"}' http://localhost:8080/api/content/generate`. It makes three model calls in a row, so expect a few seconds. A blank topic or audience gets a 400 before any model is called
+- The airline project (15 Dec) needs **Docker Desktop running**, **Maven** and **Node.js 18 or later**. Start the parts in this order:
+  1. In `airline-mcp-server`, run `mvn clean package`. The backend starts this jar by itself
+  2. In `airline-backend`, run `mvn spring-boot:run`. Start it from inside that folder, so it finds the jar and `docker-compose.yml`. It needs a working `OPENAI_API_KEY` even to start, because it embeds the policy documents at startup. If a database from an earlier class is still using port 5433, stop that container first
+  3. In `airline-ui`, run `npm install`, then `npm run dev`, and open **http://localhost:5173**
+  4. Sign in as `ramesh@example.com` (already booked on a cancelled flight, so try the Disruption desk), `priya@example.com`, or `admin@telusko.com` for the admin page. These are demo accounts in your local database, all with the password `telusko123`
 - ⚠️ **Never** share or push your API key, and never hardcode it inside a `.java` or `.properties` file
 
 ---
