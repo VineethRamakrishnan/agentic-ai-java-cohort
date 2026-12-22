@@ -574,6 +574,13 @@ agentic-ai-java-cohort/
 │           ├── service/OrderService.java        # In-memory orders (ORD101 shipped, ORD102 processing) and a fake tracking API
 │           └── service/TeluskoService.java      # System prompt with the rules: never invent IDs, do not track unshipped orders
 │
+├── 📁 MCP with Spring AI 21-12-2026/
+│   └── mcp-app-1/                       # Spring Boot 4 + Spring AI 2 as an MCP client
+│       └── src/main/
+│           ├── resources/mcp-servers.json       # Which MCP servers to start: the filesystem server on D:\mcp-demo, through npx
+│           ├── resources/application.properties # Turns on the MCP client and converts its tools into Spring AI tool callbacks
+│           └── java/com/telusko/mcpapp1/web/MCPController.java  # Prints every MCP tool at startup; GET /mcp/api/chat?question=...
+│
 ├── 📄 .gitignore
 └── 📄 README.md
 ```
@@ -611,6 +618,7 @@ agentic-ai-java-cohort/
 | 29 | `AI Agents with LangChain4j (part - 9) 15-12-2026` | LangChain4j's built-in input and output guardrails, including asking the model to fix its own answer. Then a complete airline support project that brings the course together: a supervisor with four agents, a trip planner, RAG, tools, an MCP server, chat memory, guardrails, metrics, JWT login and a React UI |
 | 30 | `Tool Calling with Spring AI 16-12-2026` | Tool calling in Spring AI: `@Tool` methods on Spring beans, offering them per request with `ChatClient.prompt().tools(...)`, letting the model pick the time zone for a date-time tool, and calling a real external API (NewsAPI) from a tool |
 | 31 | `Tool Calling with Spring AI (part-2) 17-12-2026` | Describing parameters with `@ToolParam`, using a tool for exact arithmetic, and chaining tools: the model looks up an order, then tracks the shipment with the ID it got back. The tool validates every argument the model sends, and a system prompt sets the rules |
+| 32 | `MCP with Spring AI 21-12-2026` | Using an MCP server from Spring AI: declaring servers in `mcp-servers.json`, letting the MCP client starter launch them over stdio, turning their tools into a `ToolCallbackProvider`, and handing every tool to `ChatClient` with `defaultTools(...)` |
 
 > 📌 **A new folder is added after every class** as the course moves through memory, RAG, tool calling, MCP, agent design, LangChain4j, Spring AI and Google ADK.
 
@@ -692,6 +700,7 @@ export OPENAI_API_KEY="sk-your-key-here"
   3. In `airline-ui`, run `npm install`, then `npm run dev`, and open **http://localhost:5173**
   4. Sign in as `ramesh@example.com` (already booked on a cancelled flight, so try the Disruption desk), `priya@example.com`, or `admin@telusko.com` for the admin page. These are demo accounts in your local database, all with the password `telusko123`
 - The Spring AI tool calling classes (16 and 17 Dec) read the key through `spring.ai.openai.api-key=${OPENAI_API_KEY}`. Try `http://localhost:8080/api/date-time?question=What time is it in Tokyo` or, on 17 Dec, `http://localhost:8080/api/order-related?question=Where is order ORD101`. The news endpoint also needs a free key from **https://newsapi.org** in `NEWS_API_KEY`. Its free plan is for development and testing only. Each call sends up to 100 articles to the model, so expect a slower answer that uses more tokens
+- The Spring AI MCP class (21 Dec) starts the same filesystem MCP server as the 12 Nov class, so it also needs Node.js. Create `D:\mcp-demo` with a few `.txt` files, or change the folder in `mcp-servers.json`. On macOS / Linux, change `"command"` to `"npx"`, remove `"/c"` and use a path like `/Users/you/mcp-demo`. Then try `http://localhost:8080/mcp/api/chat?question=What files are in my demo folder`. The model can also write, edit and move files in that folder. To allow reading only, add `"--read-only"` to `args`, before the folder
 - ⚠️ **Never** share or push your API key, and never hardcode it inside a `.java` or `.properties` file
 
 ---
